@@ -19,7 +19,8 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName', 'program', 'role', 'email', 'updatedAt']);
 
       match /enrollments/{courseId} {
-        allow read: if signedIn() && request.auth.uid == studentId;
+        allow read: if signedIn() && (request.auth.uid == studentId
+          || get(/databases/$(database)/documents/courses/$(courseId)).data.instructorId == request.auth.uid);
         allow create: if signedIn()
           && request.auth.uid == studentId
           && request.resource.data.courseId == courseId
@@ -73,6 +74,14 @@ service cloud.firestore {
     match /timetable/{itemId} {
       allow read: if signedIn();
       allow create: if signedIn()
+        && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.role == 'teacher'
+        && request.resource.data.instructorId == request.auth.uid;
+    }
+
+    match /attendance/{recordId} {
+      allow read: if signedIn() && (resource.data.studentId == request.auth.uid
+        || resource.data.instructorId == request.auth.uid);
+      allow create, update: if signedIn()
         && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.role == 'teacher'
         && request.resource.data.instructorId == request.auth.uid;
     }

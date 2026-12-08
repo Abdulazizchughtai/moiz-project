@@ -1,6 +1,6 @@
 # CampusFlow — University Management Portal
 
-A focused Next.js university portal for students, teachers, and administrators.
+A Firebase-powered university portal for students, teachers, and administrators.
 
 ## Included modules
 
@@ -28,8 +28,8 @@ docker compose up --build
 
 ## AWS S3 uploads
 
-Create a private S3 bucket, set the values in `.env`, and give the deployment role `s3:PutObject` permission scoped to `assignments/*`. The API at `/api/uploads/presign` returns a short-lived signed upload form. Do not place AWS keys in source control; use Jenkins credentials or an IAM role.
+Student, course, timetable, attendance, assignment, and service-request records are stored in Cloud Firestore. Assignment uploads use Firebase Storage. Enable Firestore, Storage, and **Anonymous** Firebase Authentication in the `campus-flow-df3c3` Firebase Console, then deploy `firestore.rules` and `storage.rules`. Do not leave development rules open in production.
 
 ## Jenkins CI/CD
 
-Create a Jenkins pipeline from this repository. Add a secret text credential named `campusflow-notification-email` with `Abdulazizchughtai793@gmail.com`. Add AWS credentials to Jenkins only if deploying to AWS (ECS/Elastic Beanstalk/EC2); the supplied pipeline builds and validates the production Docker image.
+Create a Jenkins pipeline from this repository. Add a secret text credential named `campusflow-notification-email` with your notification email. Add AWS credentials to Jenkins only if deploying to AWS (ECS/Elastic Beanstalk/EC2); the supplied pipeline builds and validates the production Docker image.

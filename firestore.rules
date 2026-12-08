@@ -1,0 +1,59 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    match /students/{studentId} {
+      allow read: if signedIn() && request.auth.uid == studentId;
+      allow create: if signedIn()
+        && request.auth.uid == studentId
+        && request.resource.data.email == request.auth.token.email
+        && (request.resource.data.role == 'student' || request.resource.data.role == 'teacher')
+        && request.resource.data.cgpa == 0
+        && request.resource.data.attendance == 0;
+      allow update: if signedIn()
+        && request.auth.uid == studentId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName', 'program', 'role', 'email', 'updatedAt']);
+
+      match /enrollments/{courseId} {
+        allow read: if signedIn() && request.auth.uid == studentId;
+        allow create: if signedIn()
+          && request.auth.uid == studentId
+          && request.resource.data.courseId == courseId
+          && getAfter(/databases/$(database)/documents/courses/$(courseId)).data.enrolled
+             == get(/databases/$(database)/documents/courses/$(courseId)).data.enrolled + 1;
+      }
+      match /assignments/{assignmentId} {
+        allow read: if signedIn() && request.auth.uid == studentId;
+      }
+      match /timetable/{itemId} {
+        allow read: if signedIn() && request.auth.uid == studentId;
+      }
+      match /requests/{requestId} {
+        allow read: if signedIn() && request.auth.uid == studentId;
+        allow create: if signedIn()
+          && request.auth.uid == studentId
+          && request.resource.data.status == 'Submitted';
+      }
+      match /submissions/{submissionId} {
+        allow read, create: if signedIn() && request.auth.uid == studentId;
+      }
+    }
+
+    match /courses/{courseId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.role == 'teacher'
+        && request.resource.data.instructorId == request.auth.uid
+        && request.resource.data.enrolled == 0;
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['enrolled'])
+        && request.resource.data.enrolled == resource.data.enrolled + 1
+        && request.resource.data.enrolled <= resource.data.capacity
+        && getAfter(/databases/$(database)/documents/students/$(request.auth.uid)/enrollments/$(courseId)).data.courseId == courseId;
+    }
+  }
+}

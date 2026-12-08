@@ -1,0 +1,20 @@
+=== Wed Dec  9 00:44:59 PST 2026 ===
+=== docker images ===
+IMAGE                        ID             DISK USAGE   CONTENT SIZE   EXTRA
+moiz-project-portal:latest   34aa4f085234        355MB         87.5MB   U    
+
+=== docker ps ===
+CONTAINER ID   IMAGE                 COMMAND                  CREATED         STATUS         PORTS                                         NAMES
+2277cd281d78   moiz-project-portal   "docker-entrypoint.s…"   8 seconds ago   Up 7 seconds   0.0.0.0:3001->3000/tcp, [::]:3001->3000/tcp   campusflow-portal
+
+=== container logs ===
+   ▲ Next.js 15.5.29
+   - Local:        http://2277cd281d78:3000
+   - Network:      http://2277cd281d78:3000
+
+ ✓ Starting...
+ ✓ Ready in 282ms
+
+=== curl http://localhost:3001 (served by container) ===
+HTTP 200
+<title>CampusFlow | University Portal</title>

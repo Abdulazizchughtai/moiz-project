@@ -55,5 +55,26 @@ service cloud.firestore {
         && request.resource.data.enrolled <= resource.data.capacity
         && getAfter(/databases/$(database)/documents/students/$(request.auth.uid)/enrollments/$(courseId)).data.courseId == courseId;
     }
+
+    match /assignments/{assignmentId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.role == 'teacher'
+        && request.resource.data.instructorId == request.auth.uid;
+    }
+
+    match /quizzes/{quizId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.role == 'teacher'
+        && request.resource.data.instructorId == request.auth.uid;
+    }
+
+    match /timetable/{itemId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.role == 'teacher'
+        && request.resource.data.instructorId == request.auth.uid;
+    }
   }
 }

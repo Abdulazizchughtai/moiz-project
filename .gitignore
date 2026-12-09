@@ -5,3 +5,4 @@ node_modules
 coverage
 
 .vercel
+firebase-debug.log

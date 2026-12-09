@@ -44,6 +44,12 @@ service cloud.firestore {
       }
     }
 
+    // Teachers list the students enrolled in their own course (collection-group query on courseId).
+    match /{path=**}/enrollments/{enrollmentId} {
+      allow read: if signedIn()
+        && get(/databases/$(database)/documents/courses/$(resource.data.courseId)).data.instructorId == request.auth.uid;
+    }
+
     match /courses/{courseId} {
       allow read: if signedIn();
       allow create: if signedIn()
